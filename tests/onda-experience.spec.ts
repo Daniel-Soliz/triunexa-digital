@@ -3,17 +3,6 @@ import { expect, test } from '@playwright/test';
 test.use({ serviceWorkers: 'block' });
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem('triunexa-feedback-prompt', '1'));
-  await page.route('**/rest/v1/rpc/truinexa_public_feed', route => route.fulfill({ json: [{
-    id: '1', company: 'Conexões & Serviços com um nome comercial bastante longo', segment: 'Design', city: 'São Paulo', state: 'SP',
-    neighborhood: 'Centro', phone: '', whatsapp: '', website: '', instagram_url: '',
-    source_url: 'https://example.com', source_verified_at: '2026-11-05', company_summary: 'Informações comerciais públicas para conectar empresas e pessoas.',
-  }] }));
-  await page.route('**/rest/v1/rpc/truinexa_public_claim', route => route.fulfill({ json: [{
-    id: '1', company: 'Conexões & Serviços com um nome comercial bastante longo', segment: 'Design', city: 'São Paulo', state: 'SP',
-    neighborhood: 'Centro', phone: '', whatsapp: '', website: '', instagram_url: '',
-    source_url: 'https://example.com', source_verified_at: '2026-11-05', company_summary: 'Informações comerciais públicas para conectar empresas e pessoas.',
-  }] }));
-  await page.route('**/rest/v1/rpc/truinexa_public_heartbeat', route => route.fulfill({ json: null }));
 });
 
 test('a cena responde ao mouse e pode ser pausada sem bloquear a busca', async ({ page }) => {
@@ -24,10 +13,10 @@ test('a cena responde ao mouse e pode ser pausada sem bloquear a busca', async (
   await expect.poll(() => root.evaluate(el => el.style.getPropertyValue('--pointer-x'))).not.toBe('');
   await page.getByRole('button', { name: 'Pausar animações' }).click();
   await expect(root).toHaveAttribute('data-motion', 'paused');
-  await page.getByLabel('O que você procura?', { exact: true }).fill('Serviços');
+  await page.getByLabel('O que você procura?', { exact: true }).fill('Coco');
   await page.getByRole('button', { name: 'Pesquisar no catálogo' }).click();
-  await expect(page.getByLabel('Buscar empresas', { exact: true })).toHaveValue('Serviços');
-  await expect(page.getByRole('heading', { name: /Conexões & Serviços/ })).toBeVisible();
+  await expect(page.getByLabel('Buscar empresas', { exact: true })).toHaveValue('Coco');
+  await expect(page.getByRole('heading', { name: /Coco Bambu/ })).toBeVisible();
   await page.getByRole('button', { name: 'Retomar animações' }).click();
   await expect(root).toHaveAttribute('data-motion', 'full');
 });
@@ -84,8 +73,8 @@ test('sem WebGL a esfera alternativa gira com a rolagem, anima sozinha e permite
   await page.getByRole('button', { name: 'Retomar animações' }).click();
   await page.getByRole('link', { name: 'Explorar empresas', exact: true }).click();
   await expect(page).toHaveURL(/#empresas$/);
-  await page.getByRole('button', { name: /Ver informações de Conexões/ }).click();
-  await expect(page.getByRole('dialog', { name: /Conexões & Serviços/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Ver informações de Espaçolaser' }).click();
+  await expect(page.getByRole('dialog', { name: 'Espaçolaser' })).toBeVisible();
 });
 
 test('trocar a preferência do sistema interrompe o movimento em tempo real', async ({ page }) => {

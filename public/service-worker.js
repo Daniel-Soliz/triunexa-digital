@@ -1,4 +1,4 @@
-const CACHE_NAME = 'truinexa-pwa-v23-orbital-scroll';
+const CACHE_NAME = 'truinexa-pwa-v24-demo';
 const APP_ROOT = self.registration.scope;
 
 const shellAssets = [

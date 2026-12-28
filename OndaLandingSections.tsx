@@ -94,7 +94,7 @@ export function OndaIntroduction() {
       <div className="onda-intro-symbol" aria-hidden="true"><ArrowUpRight size={60} strokeWidth={1}/></div>
       <h2>Uma boa conexão<br/>pode mudar tudo.</h2>
       <div className="onda-intro-details">
-        <p>Encontrar uma empresa não deveria ser complicado. Reunimos informações comerciais públicas em um catálogo feito para facilitar descobertas e aproximar pessoas.</p>
+        <p>Encontrar uma empresa não deveria ser complicado. Este é um catálogo de demonstração, com exemplos de empresas separados por área.</p>
         <a className="onda-underline-link" href="#empresas">Explore as empresas<ArrowUpRight size={18}/></a>
       </div>
     </section>
@@ -104,8 +104,8 @@ export function OndaIntroduction() {
 export function OndaHowItWorks() {
   const steps = [
     { number: '01', title: 'Descubra', copy: 'Busque pelo nome, ramo de atividade ou cidade e encontre empresas no catálogo.' },
-    { number: '02', title: 'Conheça', copy: 'Abra a ficha da empresa e confira os canais comerciais e a fonte das informações.' },
-    { number: '03', title: 'Conecte-se', copy: 'Entre em contato pelos canais públicos disponíveis e comece uma conversa.' },
+    { number: '02', title: 'Conheça', copy: 'Abra a ficha da empresa e acesse o site oficial dela.' },
+    { number: '03', title: 'Conecte-se', copy: 'Entre em contato pelos canais do site da empresa.' },
   ];
   return (
     <section className="onda-steps" id="como-funciona">

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { supabase } from './publicApi';
+import { supabase } from './supabaseApi';
 
 interface Metrics { total:number; unique:number; online:number; today:number; since:string | null }
 interface Feedback { id:string; message:string; rating:number; created_at:string; notification_status?:string; notification_sent_at?:string|null }

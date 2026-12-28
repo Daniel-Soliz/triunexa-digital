@@ -1,74 +1,27 @@
-import { supabase } from './supabaseApi';
-export { supabase };
+// Catálogo de demonstração com dados fixos. Não usa banco de dados.
 export interface PublicLead {
- id: string; company: string; segment: string; city: string; state: string; neighborhood: string;
- phone?: string; whatsapp?: string; website?: string; instagram_url?: string;
- source_url?: string; source_verified_at: string; company_summary: string;
- email?: string; address?: string; contact_name?: string; contact_role?: string;
- details_sources?: {label:string;url:string}[];
+ id: string; company: string; segment: string; city: string; website: string; company_summary: string;
 }
-export function safeUrl(value?: string): string | undefined {
- try { const u = new URL(value || ''); return ['https:', 'http:'].includes(u.protocol) ? u.href : undefined; } catch { return undefined; }
-}
-function randomVisitorId() {
- if(typeof crypto.randomUUID==='function')return crypto.randomUUID();
- // Local HTTP previews do not expose randomUUID; getRandomValues remains available.
- const bytes=crypto.getRandomValues(new Uint8Array(16));
- bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
- const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
- return `${hex.slice(0,8)}-${hex.slice(8,12)}-${hex.slice(12,16)}-${hex.slice(16,20)}-${hex.slice(20)}`;
-}
-const memoryVisitor = randomVisitorId();
-const memorySession = randomVisitorId();
-function storedId(storage: 'localStorage' | 'sessionStorage', key: string, fallback: string) {
- try { const old = window[storage].getItem(key); if(old && /^[0-9a-f-]{36}$/i.test(old)) return old; window[storage].setItem(key,fallback); } catch { /* Storage can be blocked. */ }
- return fallback;
-}
-export function visitorIds() {
- return { visitor: storedId('localStorage','triunexa-visitor',memoryVisitor), session: storedId('sessionStorage','triunexa-session',memorySession) };
-}
-export async function heartbeat() {
- const { visitor, session } = visitorIds();
- const { error } = await supabase.rpc('truinexa_public_heartbeat',{p_visitor:visitor,p_session:session});
- if(error) throw error;
-}
-export async function loadPublicLeads(): Promise<PublicLead[]> {
- await heartbeat();
- const {visitor,session}=visitorIds();
- const {data,error}=await supabase.rpc('truinexa_public_feed',{p_visitor:visitor,p_session:session});
- if(error) throw error;
- return (data||[]) as PublicLead[];
-}
-export async function claimPublicLead(id:string): Promise<PublicLead|null> {
- await heartbeat();
- const {visitor,session}=visitorIds();
- const {data,error}=await supabase.rpc('truinexa_public_claim',{p_visitor:visitor,p_session:session,p_lead:id});
- if(error) throw error;
- return ((data||[])[0]||null) as PublicLead|null;
-}
-
 export const BUSINESS_SECTORS = ['Estética','Cabeleireiros','Barbearias','Advocacia','Odontologia','Academias','Pet shops','Restaurantes','Contabilidade','Oficinas'];
-export function canonicalSector(segment:string) {
- const s=(segment||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- if(/advog|advoc|jurid/.test(s))return 'Advocacia';
- if(/contab/.test(s))return 'Contabilidade';
- if(/barbear/.test(s))return 'Barbearias';
- if(/cabele|salao|beleza/.test(s))return 'Cabeleireiros';
- if(/odonto|dent/.test(s))return 'Odontologia';
- if(/estet|derm/.test(s))return 'Estética';
- if(/academ|fitness|pilates/.test(s))return 'Academias';
- if(/pet|veterin/.test(s))return 'Pet shops';
- if(/restaur|pizza|aliment|lanch/.test(s))return 'Restaurantes';
- if(/oficina|mecan|auto/.test(s))return 'Oficinas';
- return segment||'Outros serviços';
-}
-export function rotateDaily(leads:PublicLead[], day=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo'}).format(new Date())) {
- const hash=(value:string)=>{let h=2166136261;for(let i=0;i<value.length;i++)h=Math.imul(h^value.charCodeAt(i),16777619);return h>>>0;};
- // Daily rotation changes discovery order. It never pretends to be fresh research.
- const buckets=new Map<string,PublicLead[]>();
- for(const lead of leads){const key=canonicalSector(lead.segment);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key)!.push(lead);}
- const groups=[...buckets.entries()].sort(([a],[b])=>hash(a+day)-hash(b+day)).map(([,rows])=>rows.sort((a,b)=>hash(a.id+day)-hash(b.id+day)));
- const ordered:PublicLead[]=[];
- while(groups.some(g=>g.length)){for(const group of groups){const lead=group.shift();if(lead)ordered.push(lead);}}
- return ordered;
-}
+const c=(company:string,segment:string,website:string,company_summary:string,city='São Paulo'):PublicLead=>({id:company,company,segment,city,website,company_summary});
+export const COMPANIES: PublicLead[] = [
+ c('Espaçolaser','Estética','https://www.espacolaser.com.br/','Rede de depilação a laser.'),
+ c('Onodera Estética','Estética','https://www.onodera.com.br/','Rede de clínicas de estética facial e corporal.'),
+ c('Jacques Janine','Cabeleireiros','https://www.jacquesjanine.com.br/','Rede de salões de beleza.'),
+ c('Soho Hair','Cabeleireiros','https://www.sohohair.com.br/','Rede de salões e formação de cabeleireiros.'),
+ c('Barbearia Corleone','Barbearias','https://www.barbeariacorleone.com.br/','Rede de barbearias em São Paulo.'),
+ c('Mattos Filho','Advocacia','https://www.mattosfilho.com.br/','Escritório de advocacia.'),
+ c('Pinheiro Neto Advogados','Advocacia','https://www.pinheironeto.com.br/','Escritório de advocacia.'),
+ c('Sorridents','Odontologia','https://www.sorridents.com.br/','Rede de clínicas odontológicas.'),
+ c('OdontoCompany','Odontologia','https://www.odontocompany.com/','Rede de clínicas odontológicas.'),
+ c('Smart Fit','Academias','https://www.smartfit.com.br/','Rede de academias.'),
+ c('Bluefit','Academias','https://www.bluefit.com.br/','Rede de academias.'),
+ c('Petz','Pet shops','https://www.petz.com.br/','Produtos e serviços para animais de estimação.'),
+ c('Cobasi','Pet shops','https://www.cobasi.com.br/','Produtos e serviços para animais de estimação.'),
+ c('Coco Bambu','Restaurantes','https://www.cocobambu.com/','Rede de restaurantes com frutos do mar.'),
+ c('Outback Steakhouse','Restaurantes','https://www.outback.com.br/','Rede de restaurantes de carnes.'),
+ c('Contabilizei','Contabilidade','https://www.contabilizei.com.br/','Contabilidade online.'),
+ c('Agilize','Contabilidade','https://agilize.com.br/','Contabilidade online.','Salvador'),
+ c('DPaschoal','Oficinas','https://www.dpaschoal.com.br/','Centro automotivo e pneus.','Campinas'),
+ c('Porto Serviço','Oficinas','https://www.portoseguro.com.br/centros-automotivos-porto-seguro/servicos-para-o-carro','Rede de centros automotivos.'),
+];

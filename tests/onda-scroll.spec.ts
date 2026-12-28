@@ -4,7 +4,6 @@ test.use({ serviceWorkers: 'block' });
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => sessionStorage.setItem('triunexa-feedback-prompt', '1'));
   await page.route('**/rest/v1/truinexa_public_leads*', route => route.fulfill({ json: [] }));
-  await page.route('**/rest/v1/rpc/truinexa_public_heartbeat', route => route.fulfill({ json: null }));
 });
 
 test('rolagem conduz a cena e retornar ao topo reverte a sequência', async ({ page }) => {
