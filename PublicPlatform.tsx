@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Search, MapPin, Instagram, SlidersHorizontal } from 'lucide-react';
+import { ArrowUpRight, Search, MapPin, Instagram, SlidersHorizontal, MessageCircle } from 'lucide-react';
 import { BUSINESS_SECTORS, COMPANIES, type PublicLead } from './publicApi';
 import './public-platform.css';
 import './cinematic.css';
@@ -10,7 +10,7 @@ import { OndaHeader, OndaHero, OndaIntroduction, OndaHowItWorks, OndaClosing } f
 import { OndaBackdrop } from './OndaBackdrop';
 import CompanyDialog from './CompanyDialog';
 const normalize=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function SocialLinks() {return <div className="social-links"><a href="https://www.instagram.com/dsdigital.tech/" target="_blank" rel="noopener noreferrer"><Instagram size={15}/>@dsdigital.tech<ArrowUpRight size={14}/></a><a href="https://www.instagram.com/danielsoliz.ds/" target="_blank" rel="noopener noreferrer"><Instagram size={15}/>@danielsoliz.ds<ArrowUpRight size={14}/></a></div>;}
+function SocialLinks() {return <div className="social-links"><a href="https://wa.me/5511932240546" target="_blank" rel="noopener noreferrer" aria-label="Falar com Daniel no WhatsApp"><MessageCircle size={15}/>WhatsApp<ArrowUpRight size={14}/></a><a href="https://www.instagram.com/dsdigital.tech/" target="_blank" rel="noopener noreferrer"><Instagram size={15}/>@dsdigital.tech<ArrowUpRight size={14}/></a><a href="https://www.instagram.com/danielsoliz.ds/" target="_blank" rel="noopener noreferrer"><Instagram size={15}/>@danielsoliz.ds<ArrowUpRight size={14}/></a></div>;}
 function LeadCard({lead,onSelect}:{lead:PublicLead;onSelect:()=>void}) {
  return <article className="lead-card">
   <div className="card-top"><div className="company-monogram">{lead.company.slice(0,1)}</div><span className="segment-badge">{lead.segment}</span></div>

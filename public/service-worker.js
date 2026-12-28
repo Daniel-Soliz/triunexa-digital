@@ -1,4 +1,4 @@
-const CACHE_NAME = 'truinexa-pwa-v26-cenario';
+const CACHE_NAME = 'truinexa-pwa-v27-whatsapp';
 const APP_ROOT = self.registration.scope;
 
 const shellAssets = [
