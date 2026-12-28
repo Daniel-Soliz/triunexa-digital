@@ -141,7 +141,11 @@ const VERTEX = `attribute vec2 position;
 void main() { gl_Position = vec4(position, 0., 1.); }`;
 
 // A small, self-contained material study: one sculptural loop, not a particle wallpaper.
-const FRAGMENT = `precision mediump float;
+const FRAGMENT = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
 uniform vec2 resolution;
 uniform vec2 pointer;
 uniform float time;
@@ -176,7 +180,7 @@ void main() {
     if(distance>6.) break;
   }
   if(!hit) { gl_FragColor=vec4(0.); return; }
-  vec2 e=vec2(.003,0.);
+  vec2 e=vec2(.006,0.);
   vec3 normal=normalize(vec3(shape(p+e.xyy)-shape(p-e.xyy),shape(p+e.yxy)-shape(p-e.yxy),shape(p+e.yyx)-shape(p-e.yyx)));
   vec3 view=-ray;
   vec3 reflected=reflect(ray,normal);
@@ -213,6 +217,8 @@ export function OndaOrb({ animated }: { animated: boolean }) {
     try { gl = surface.getContext('webgl', { alpha: true, antialias: false, powerPreference: 'low-power', premultipliedAlpha: false }); } catch { /* Still image remains visible. */ }
     if (!gl) return;
     const context = gl;
+    // Celulares sem alta precisao desenham o anel preto; neles fica a imagem.
+    if (!context.getShaderPrecisionFormat(context.FRAGMENT_SHADER, context.HIGH_FLOAT)?.precision) return;
     const compile = (type: number, source: string) => {
       const shader = context.createShader(type);
       if (!shader) return null;
@@ -273,7 +279,7 @@ export function OndaOrb({ animated }: { animated: boolean }) {
       sizeDirty = true;
       if (!visible || document.hidden || lost) return;
       const rect = host.getBoundingClientRect();
-      const ratio = Math.min(devicePixelRatio || 1, coarse ? 1 : 1.5);
+      const ratio = Math.min(devicePixelRatio || 1, 1.5);
       const width = Math.max(1, Math.round(rect.width * ratio));
       const height = Math.max(1, Math.round(rect.height * ratio));
       if (surface.width === width && surface.height === height) { sizeDirty = false; return; }

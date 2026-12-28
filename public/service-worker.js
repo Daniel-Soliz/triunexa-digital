@@ -1,4 +1,4 @@
-const CACHE_NAME = 'truinexa-pwa-v24-demo';
+const CACHE_NAME = 'truinexa-pwa-v25-claro';
 const APP_ROOT = self.registration.scope;
 
 const shellAssets = [

@@ -328,3 +328,13 @@
   .onda-view .onda-hero-atmosphere::after { animation: none; transform: none; }
   .onda-view .onda-hero-stage { transform: none; transition: none; }
 }
+
+/* Abertura mais clara: mesmo roxo, menos preto. */
+.onda-view .onda-hero { background: linear-gradient(135deg, #221650 0%, #35207a 48%, #1c2a66 100%); }
+.onda-view .onda-nebula-flow { background: radial-gradient(ellipse at 73% 42%, #b07cffa6 0%, transparent 42%), radial-gradient(ellipse at 90% 78%, #3fb6e066 0%, transparent 40%), radial-gradient(ellipse at 10% 10%, #8a4fe066 0%, transparent 46%), radial-gradient(ellipse at 30% 95%, #e070c440 0%, transparent 42%); }
+.onda-view .onda-hero-description { color: #e4deff; }
+.onda-view .onda-hero-counter, .onda-view .onda-hero-assurance, .onda-view .onda-scroll-note { color: #d6cff5; }
+.onda-view .onda-hero-search { background: #ffffff1f; border-color: #ffffff55; }
+.onda-view .onda-hero-search input::placeholder { color: #ded8f5; }
+.onda-view .onda-floating-note { background: #2b1d63cc; border-color: #ffffff33; }
+.onda-view .onda-orb-canvas, .onda-view .onda-image-aperture img { filter: brightness(1.18) saturate(1.08); }
