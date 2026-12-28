@@ -7,6 +7,7 @@ import './onda-landing.css';
 import './onda-experience.css';
 import { useOndaExperience } from './OndaExperience';
 import { OndaHeader, OndaHero, OndaIntroduction, OndaHowItWorks, OndaClosing } from './OndaLandingSections';
+import { OndaBackdrop } from './OndaBackdrop';
 import CompanyDialog from './CompanyDialog';
 const normalize=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function SocialLinks() {return <div className="social-links"><a href="https://www.instagram.com/dsdigital.tech/" target="_blank" rel="noopener noreferrer"><Instagram size={15}/>@dsdigital.tech<ArrowUpRight size={14}/></a><a href="https://www.instagram.com/danielsoliz.ds/" target="_blank" rel="noopener noreferrer"><Instagram size={15}/>@danielsoliz.ds<ArrowUpRight size={14}/></a></div>;}
@@ -34,11 +35,12 @@ export default function PublicPlatform() {
   document.getElementById('empresas')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
  }
  return <div ref={experience.root} data-motion={experience.mode} className={"public-platform onda-view"}>
+ <OndaBackdrop animated={experience.animated}/>
  <a className="onda-skip-link" href="#conteudo">Pular para o conteúdo</a>
  <div className="onda-page-progress" aria-hidden="true"/>
  <OndaHeader menuOpen={menuOpen} onToggleMenu={()=>setMenuOpen(open=>!open)} onCloseMenu={()=>setMenuOpen(false)} paused={experience.paused} reduced={experience.reduced} onToggleMotion={experience.toggleMotion}/>
  <main id="conteudo" tabIndex={-1}>
- <OndaHero count={leads.length} sectors={BUSINESS_SECTORS.length} onSearch={searchFromHero} animated={experience.animated}/>
+ <OndaHero count={leads.length} sectors={BUSINESS_SECTORS.length} onSearch={searchFromHero}/>
  <OndaIntroduction/>
  <section className="catalog" id="empresas"><div className="section-heading"><div><h2>Encontre sua próxima conexão<span className="heading-dot">.</span></h2></div><span className="result-total">{leads.length} empresas de exemplo</span></div><div className="sector-rail" aria-label="Áreas de atuação">{BUSINESS_SECTORS.map(s=><button key={s} className={segment===s?"active":""} aria-pressed={segment===s} onClick={()=>setSegment(segment===s?"":s)}>{s}<span>{leads.filter(l=>l.segment===s).length}</span></button>)}</div><div className="filter-bar"><label className="search-field"><Search size={19}/><input aria-label="Buscar empresas" placeholder="Buscar empresa, segmento ou cidade" value={query} onChange={e=>setQuery(e.target.value)}/></label><label className="filter-field"><SlidersHorizontal size={16}/><select aria-label="Segmento" value={segment} onChange={e=>setSegment(e.target.value)}><option value="">Todos os segmentos</option>{BUSINESS_SECTORS.map(s=><option key={s}>{s}</option>)}</select></label><label className="filter-field"><MapPin size={16}/><select aria-label="Cidade" value={city} onChange={e=>setCity(e.target.value)}><option value="">Todas as cidades</option>{cities.map(c=><option key={c}>{c}</option>)}</select></label></div>
  <div className="results-meta"><span>{filtered.length} {filtered.length===1?'conexão encontrada':'conexões encontradas'}</span>{(query||segment||city)?<button className="clear-filters" onClick={()=>{setQuery('');setSegment('');setCity('');}}>Limpar filtros ×</button>:<span>Escolha uma empresa. Comece uma conversa.</span>}</div>

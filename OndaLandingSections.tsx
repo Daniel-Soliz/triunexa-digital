@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowDown, ArrowRight, ArrowUpRight, Compass, Globe2, Menu, Pause, Play, Search, ShieldCheck, X } from 'lucide-react';
-import { OndaOrb } from './OndaExperience';
+import { ArrowDown, ArrowRight, ArrowUpRight, Menu, Pause, Play, Search, ShieldCheck, X } from 'lucide-react';
 
 type HeaderProps = { menuOpen: boolean; onToggleMenu: () => void; onCloseMenu: () => void; paused: boolean; reduced: boolean; onToggleMotion: () => void };
 
@@ -48,10 +47,9 @@ type HeroProps = {
   count: number;
   sectors: number;
   onSearch: (query: string) => void;
-  animated: boolean;
 };
 
-export function OndaHero({ count, sectors, onSearch, animated }: HeroProps) {
+export function OndaHero({ count, sectors, onSearch }: HeroProps) {
   const [searchTerm, setSearchTerm] = useState('');
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -60,7 +58,6 @@ export function OndaHero({ count, sectors, onSearch, animated }: HeroProps) {
 
   return (
     <div className="onda-hero-journey" id="inicio"><section className="onda-hero" aria-labelledby="onda-hero-title">
-      <div className="onda-hero-atmosphere" aria-hidden="true"><div className="onda-nebula"><div className="onda-nebula-flow"/></div><div className="onda-coordinate-grid"/><div className="onda-starfield"/></div>
       <div className="onda-hero-copy">
         <h1 id="onda-hero-title" className="onda-hero-title">Boas conexões.<br/><span>Novas possibilidades.</span></h1>
         <p className="onda-hero-description">Descubra empresas, encontre o contato certo e transforme uma busca em uma nova oportunidade.</p>
@@ -71,14 +68,6 @@ export function OndaHero({ count, sectors, onSearch, animated }: HeroProps) {
           <button type="submit" aria-label="Pesquisar no catálogo"><ArrowRight size={20} aria-hidden="true"/></button>
         </form>
         <div className="onda-hero-assurance"><ShieldCheck size={15} aria-hidden="true"/><span>Aberta para todos. Sem cadastro e sem cobrança.</span></div>
-      </div>
-      <div className="onda-hero-stage" aria-hidden="true">
-        <div className="onda-stage-glow"/>
-        <span className="onda-orbit"><span className="onda-orbit-moon"/></span>
-        <span className="onda-orbit onda-orbit-secondary"/>
-        <OndaOrb animated={animated}/>
-        <div className="onda-floating-note onda-note-discover"><span className="onda-note-icon"><Compass size={19}/></span><span>Encontre seu próximo contato<strong>Uma conexão muda tudo.</strong></span></div>
-        <div className="onda-floating-note onda-note-open"><span className="onda-online-dot"/><span>Uma comunidade aberta<Globe2 size={15}/></span></div>
       </div>
       <div className="onda-hero-bottom">
         <div className="onda-hero-counter"><span><strong>{count}</strong> empresas para descobrir</span><span><strong>{sectors}</strong> áreas de atuação</span><span>100% gratuito</span></div>

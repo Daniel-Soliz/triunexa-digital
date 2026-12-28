@@ -10,7 +10,7 @@ test('rolagem conduz a cena e retornar ao topo reverte a sequência', async ({ p
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/');
   const progress = () => page.locator('.public-platform').evaluate(el => Number(el.style.getPropertyValue('--hero-progress')));
-  const scene = page.locator('.onda-hero-stage');
+  const scene = page.locator('.onda-hero-copy');
   const before = await scene.evaluate(el => getComputedStyle(el).transform);
   await page.evaluate(() => scrollTo(0, 350));
   await expect.poll(progress).toBeGreaterThan(.2);
@@ -22,10 +22,11 @@ test('rolagem conduz a cena e retornar ao topo reverte a sequência', async ({ p
 
 test('fundo tem movimento autônomo e a pausa interrompe o loop', async ({ page }) => {
   await page.goto('/');
-  const flow = page.locator('.onda-nebula-flow');
-  await expect(flow).toHaveCSS('animation-name', 'onda-nebula-drift');
+  const backdrop = page.locator('.onda-backdrop');
+  await expect(backdrop).toHaveAttribute('data-animated', 'true');
+  await expect(backdrop).toHaveCSS('position', 'fixed');
   await page.getByRole('button', { name: 'Pausar animações' }).click();
-  await expect(flow).toHaveCSS('animation-name', 'none');
+  await expect(backdrop).toHaveAttribute('data-animated', 'false');
 });
 
 test('movimento reduzido remove a cena presa à rolagem no desktop', async ({ page }) => {

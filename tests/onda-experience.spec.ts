@@ -39,7 +39,7 @@ test('movimento reduzido vence a preferência de animação e funciona a 360px',
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.locator('.public-platform')).toHaveAttribute('data-motion', 'reduced');
-  await expect(page.locator('.onda-orb')).toHaveAttribute('data-animated', 'false');
+  await expect(page.locator('.onda-backdrop')).toHaveAttribute('data-animated', 'false');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const searchBox = await page.locator('.onda-hero-search').boundingBox();
@@ -50,7 +50,7 @@ test('movimento reduzido vence a preferência de animação e funciona a 360px',
   await expect(page).toHaveURL(/#como-funciona$/);
 });
 
-test('sem WebGL a esfera alternativa gira com a rolagem, anima sozinha e permite pausar', async ({ page }) => {
+test('sem WebGL a imagem de fundo gira com a rolagem e permite pausar', async ({ page }) => {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...args: unknown[]) {
@@ -59,17 +59,14 @@ test('sem WebGL a esfera alternativa gira com a rolagem, anima sozinha e permite
     } as typeof original;
   });
   await page.goto('/');
-  await expect(page.locator('.onda-orb')).toHaveAttribute('data-renderer', 'fallback');
-  const image = page.locator('.onda-image-aperture img');
-  const aperture = page.locator('.onda-image-aperture');
+  await expect(page.locator('.onda-backdrop')).toHaveAttribute('data-renderer', 'fallback');
+  const image = page.locator('.onda-backdrop img');
   await expect(image).toBeVisible();
-  await expect(image).toHaveCSS('animation-name', 'onda-rotate');
-  const before = await aperture.evaluate(el => getComputedStyle(el).transform);
-  await page.evaluate(() => scrollTo(0, 350));
-  await expect.poll(() => page.locator('.public-platform').evaluate(el => Number(el.style.getPropertyValue('--hero-progress')))).toBeGreaterThan(.2);
-  await expect.poll(() => aperture.evaluate(el => getComputedStyle(el).transform)).not.toBe(before);
+  const before = await image.evaluate(el => getComputedStyle(el).transform);
+  await page.evaluate(() => scrollTo(0, 900));
+  await expect.poll(() => image.evaluate(el => getComputedStyle(el).transform)).not.toBe(before);
   await page.getByRole('button', { name: 'Pausar animações' }).click();
-  await expect(image).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.onda-backdrop')).toHaveAttribute('data-animated', 'false');
   await page.getByRole('button', { name: 'Retomar animações' }).click();
   await page.getByRole('link', { name: 'Explorar empresas', exact: true }).click();
   await expect(page).toHaveURL(/#empresas$/);
@@ -82,7 +79,7 @@ test('trocar a preferência do sistema interrompe o movimento em tempo real', as
   await expect(page.locator('.public-platform')).toHaveAttribute('data-motion', 'full');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('.public-platform')).toHaveAttribute('data-motion', 'reduced');
-  await expect(page.locator('.onda-orb')).toHaveAttribute('data-animated', 'false');
+  await expect(page.locator('.onda-backdrop')).toHaveAttribute('data-animated', 'false');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect(page.locator('.public-platform')).toHaveAttribute('data-motion', 'full');
 });
@@ -92,9 +89,6 @@ test('efeitos saem de cena ao rolar e retornam ao voltar ao início', async ({ p
   await expect(page.locator('.public-platform')).toHaveAttribute('data-scene-active', 'true');
   await page.locator('#como-funciona').scrollIntoViewIfNeeded();
   await expect(page.locator('.public-platform')).toHaveAttribute('data-scene-active', 'false');
-  if (await page.locator('.onda-orb').getAttribute('data-renderer') === 'webgl') {
-    await expect(page.locator('.onda-orb')).toHaveAttribute('data-visible', 'false');
-  }
   await page.evaluate(() => scrollTo(0, 0));
   await expect(page.locator('.public-platform')).toHaveAttribute('data-scene-active', 'true');
 });
@@ -125,7 +119,7 @@ test('pausar congela a cena sem reconstruir os shaders', async ({ page }) => {
   });
   await page.goto('/');
   await expect(page.locator('.public-platform')).toHaveAttribute('data-scene-active', 'true');
-  test.skip(await page.locator('.onda-orb').getAttribute('data-renderer') !== 'webgl', 'Navegador sem WebGL: a alternativa estática é verificada em outro teste.');
+  test.skip(await page.locator('.onda-backdrop').getAttribute('data-renderer') !== 'webgl', 'Navegador sem WebGL: a alternativa estática é verificada em outro teste.');
   const count = () => page.evaluate(() => (window as unknown as { __triunexaGLCheck: { shaders: number } }).__triunexaGLCheck.shaders);
   await expect.poll(count).toBeGreaterThan(0);
   const before = await count();
